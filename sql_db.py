@@ -10,7 +10,7 @@ import os
 try:
     from config import GOOGLE_API_KEY, DATABASE_PATH
 except ImportError:
-    GOOGLE_API_KEY = os.getenv('GOOGLE_API_KEY', 'Your API Key')
+    GOOGLE_API_KEY = os.getenv('GOOGLE_API_KEY', 'AIzaSyAPcqMGpoQ45o-ONX83f-i3FNfSgXs8U-Y')
     DATABASE_PATH = 'Job_Postings.db'
 
 genai.configure(api_key=GOOGLE_API_KEY)
@@ -44,7 +44,7 @@ prompt = [
       Recommended Chart: Bar chart (Company names on the X-axis and total job openings on the Y-axis.)
 
 
-    Your task is to craft the correct SQL query in response to the given English questions and suggest an appropriate chart type for visualizing the query results, if applicable. Please ensure that the SQL code generated does not include triple backticks (\`\`\`) at the beginning or end and avoids including the word "sql" within the output. Also, provide clear and concise chart recommendations when the query results lend themselves to visualization.
+    Your task is to craft the correct SQL query in response to the given English questions and suggest an appropriate chart type for visualizing the query results, if applicable. Please ensure that the SQL code generated does not include triple backticks (```) at the beginning or end and avoids including the word "sql" within the output. Also, provide clear and concise chart recommendations when the query results lend themselves to visualization.
     """
 ]
 
