@@ -4,14 +4,17 @@ import langchain
 import sqlite3
 import pandas as pd
 import plotly.express as px
+import os
 
-
-# Configure your Google API Key here
-GOOGLE_API_KEY = 'Your API Key'
+# Try to import from config file, fallback to environment variable or default
+try:
+    from config import GOOGLE_API_KEY, DATABASE_PATH
+except ImportError:
+    GOOGLE_API_KEY = os.getenv('GOOGLE_API_KEY', 'Your API Key')
+    DATABASE_PATH = 'Job_Postings.db'
 
 genai.configure(api_key=GOOGLE_API_KEY)
-# Update this path to point to your database file
-database_path = 'Job_Postings.db'
+database_path = DATABASE_PATH
 
 
 prompt = [
