@@ -44,7 +44,12 @@ prompt = [
       Recommended Chart: Bar chart (Company names on the X-axis and total job openings on the Y-axis.)
 
 
-    Your task is to craft the correct SQL query in response to the given English questions and suggest an appropriate chart type for visualizing the query results, if applicable. Please ensure that the SQL code generated does not include triple backticks (```) at the beginning or end and avoids including the word "sql" within the output. Also, provide clear and concise chart recommendations when the query results lend themselves to visualization.
+    Your task is to craft the correct SQL query in response to the given English questions and suggest an appropriate chart type for visualizing the query results, if applicable. 
+    
+    IMPORTANT: Your response should ONLY contain the SQL query starting with SELECT and ending with a semicolon. Do not include any explanations, markdown formatting, or additional text. Just the pure SQL query.
+    
+    Example format:
+    SELECT column_name FROM table_name WHERE condition;
     """
 ]
 
@@ -66,12 +71,40 @@ def read_sql_query(sql, db):
 
 def get_sql_query_from_response(response):
     try:
-        query_start = response.index('SELECT')  
-        query_end = response.index(';') + 1  
-        sql_query = response[query_start:query_end]  
+        # Debug: Show the full response
+        st.write("**AI Response:**")
+        st.text(response)
+        
+        # Look for SELECT statement (case insensitive)
+        response_upper = response.upper()
+        select_index = response_upper.find('SELECT')
+        
+        if select_index == -1:
+            st.error("No SELECT statement found in the response.")
+            return None
+            
+        # Find the end of the query (look for semicolon or end of line)
+        query_start = select_index
+        semicolon_index = response.find(';', query_start)
+        
+        if semicolon_index != -1:
+            query_end = semicolon_index + 1
+        else:
+            # If no semicolon, take until end of response
+            query_end = len(response)
+            
+        sql_query = response[query_start:query_end].strip()
+        
+        # Clean up the query
+        if sql_query.endswith(';'):
+            sql_query = sql_query[:-1]
+            
         return sql_query
-    except ValueError:
-        st.error("Could not extract SQL query from the response.")
+        
+    except Exception as e:
+        st.error(f"Error extracting SQL query: {str(e)}")
+        st.write("**Full response:**")
+        st.text(response)
         return None
 
 def determine_chart_type(df):
