@@ -50,9 +50,13 @@ prompt = [
 
 
 def get_gemini_response(question, prompt):
-    model = genai.GenerativeModel('gemini-pro')
-    response = model.generate_content([prompt[0], question])
-    return response.text
+    try:
+        model = genai.GenerativeModel('gemini-1.5-flash')
+        response = model.generate_content([prompt[0], question])
+        return response.text
+    except Exception as e:
+        st.error(f"Error generating response: {str(e)}")
+        return None
 
 def read_sql_query(sql, db):
     conn = sqlite3.connect(db)
@@ -122,27 +126,31 @@ with st.container():
 
 if submit and question:
     response = get_gemini_response(question, prompt)
-    sql_query = get_sql_query_from_response(response)
     
-    if sql_query:
-        st.code(sql_query, language='sql')
-        df = read_sql_query(sql_query, database_path)
+    if response:
+        sql_query = get_sql_query_from_response(response)
         
-        if not df.empty:
-            col_data, col_chart = st.columns(2)
-            with col_data:
-                st.subheader("Query Results:")
-                st.dataframe(df)
-            chart_type = determine_chart_type(df)
+        if sql_query:
+            st.code(sql_query, language='sql')
+            df = read_sql_query(sql_query, database_path)
             
-            if chart_type:
-                with col_chart:
-                    st.subheader("Visualization:")
-                    generate_chart(df, chart_type)  
+            if not df.empty:
+                col_data, col_chart = st.columns(2)
+                with col_data:
+                    st.subheader("Query Results:")
+                    st.dataframe(df)
+                chart_type = determine_chart_type(df)
+                
+                if chart_type:
+                    with col_chart:
+                        st.subheader("Visualization:")
+                        generate_chart(df, chart_type)  
+            else:
+                st.write("No results found for the given query.")
         else:
-            st.write("No results found for the given query.")
+            st.write("No valid SQL query could be extracted from the response.")
     else:
-        st.write("No valid SQL query could be extracted from the response.")
+        st.write("Failed to get response from AI model. Please check your API key and try again.")
 
 def generate_chart(df, chart_type):
     if chart_type == 'bar':
